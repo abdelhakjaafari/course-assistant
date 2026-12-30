@@ -1,0 +1,9 @@
+# PostgreSQL with vector search, for running the application on your computer.
+services:
+  postgres:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_DB: course
+      POSTGRES_USER: course
+      POSTGRES_PASSWORD: course
+    ports: ["127.0.0.1:5432:5432"]

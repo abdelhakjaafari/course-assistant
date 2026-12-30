@@ -1,0 +1,36 @@
+spring:
+  application:
+    name: course-assistant
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/course}
+    username: ${DB_USER:course}
+    password: ${DB_PASSWORD:course}
+  servlet:
+    multipart:
+      max-file-size: 20MB
+      max-request-size: 21MB
+  ai:
+    model:
+      # Not used here. Without this line, the application downloads one more model.
+      decision: none
+    ollama:
+      base-url: ${OLLAMA_URL:http://localhost:11434}
+      chat:
+        model: ${CHAT_MODEL:qwen2.5:3b}
+        temperature: 0
+      embedding:
+        # Understands French, Arabic and English. Its vectors have 1024 numbers, like the column in V1.
+        model: bge-m3
+      init:
+        pull-model-strategy: when_missing
+        timeout: 30m
+    vectorstore:
+      pgvector:
+        dimensions: 1024
+        index-type: hnsw
+        distance-type: cosine_distance
+
+app:
+  teacher-password: ${TEACHER_PASSWORD}
+  # Passages less similar than this are not given to the model.
+  minimum-similarity: 0.5
