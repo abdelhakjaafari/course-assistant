@@ -1,38 +1,40 @@
-# Course assistant
+# Assistant de cours
 
-A teacher uploads a course as a PDF. Students ask questions and get an answer that cites the page, or create a short quiz.
+[English version](README.en.md)
 
-The AI models run on your own computer with Ollama: no account, no cost, and courses are not sent to an outside service.
+Un enseignant dépose un cours en PDF. Les étudiants posent des questions et reçoivent une réponse qui cite la page, ou créent un petit quiz.
 
-## How it works
+Les modèles d'IA tournent sur votre propre ordinateur avec Ollama : pas de compte, pas de frais, et les cours ne sont pas envoyés à un service externe.
+
+## Fonctionnement
 
 ```
-PDF ──> pages ──> short passages ──> vectors in PostgreSQL (pgvector)
+PDF ──> pages ──> passages courts ──> vecteurs dans PostgreSQL (pgvector)
 
-Question ──> 5 closest passages ──> language model ──> answer + pages
+Question ──> 5 passages les plus proches ──> modèle de langage ──> réponse + pages
 ```
 
-This is called RAG (retrieval-augmented generation). The model is asked to answer only from the passages found in the course, and its replies are checked:
+C'est le principe du RAG (génération augmentée par la recherche). Le modèle doit répondre uniquement à partir des passages trouvés dans le cours, et ses réponses sont vérifiées :
 
-- **Nothing relevant in the course?** The model is not called, and the student is told the course has no answer.
-- **The model cites a page it was not given?** That page is removed. With no valid page left, the answer is not shown.
-- **A quiz question is badly formed?** It is dropped: it must have four different choices, a possible answer and a real page.
+- **Rien d'utile dans le cours ?** Le modèle n'est pas appelé, et l'étudiant apprend que le cours ne répond pas.
+- **Le modèle cite une page qu'il n'a pas reçue ?** Cette page est retirée. S'il ne reste aucune page valable, la réponse n'est pas affichée.
+- **Une question du quiz est mal formée ?** Elle est écartée : il faut quatre choix différents, une réponse possible et une vraie page.
 
-These checks do not prove that an answer is correct, which is why the passages are shown next to it.
+Ces contrôles ne prouvent pas qu'une réponse est juste. C'est pourquoi les passages sont affichés à côté.
 
-**Built with:** Java 21, Spring Boot 4, Spring AI, Spring Security, PostgreSQL with pgvector, Flyway, Ollama, React, TypeScript, JUnit 5, Testcontainers.
+**Technologies :** Java 21, Spring Boot 4, Spring AI, Spring Security, PostgreSQL avec pgvector, Flyway, Ollama, React, TypeScript, JUnit 5, Testcontainers.
 
-## Run it
+## Lancer le projet
 
-You need Java 21, Node.js 22, Docker and [Ollama](https://ollama.com). The first start downloads two models, about 3 GB in total.
+Il faut Java 21, Node.js 22, Docker et [Ollama](https://ollama.com). Le premier démarrage télécharge deux modèles, environ 3 Go au total.
 
 ```bash
 docker compose up -d
-export TEACHER_PASSWORD=choose-a-password
+export TEACHER_PASSWORD=choisissez-un-mot-de-passe
 ./mvnw spring-boot:run
 ```
 
-In a second terminal:
+Dans un deuxième terminal :
 
 ```bash
 cd frontend
@@ -40,16 +42,16 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:5173. Set `CHAT_MODEL` to use another Ollama model.
+Ouvrez http://localhost:5173. La variable `CHAT_MODEL` permet de choisir un autre modèle Ollama.
 
 ## API
 
-| Request | What it does |
+| Requête | Rôle |
 |---|---|
-| `GET /api/courses` | List the courses |
-| `POST /api/courses/{id}/questions` | Ask a question |
-| `POST /api/courses/{id}/quiz?count=5` | Create a quiz |
-| `POST /api/courses`, `DELETE /api/courses/{id}` | Add or delete a course (teacher only) |
+| `GET /api/courses` | Lister les cours |
+| `POST /api/courses/{id}/questions` | Poser une question |
+| `POST /api/courses/{id}/quiz?count=5` | Créer un quiz |
+| `POST /api/courses`, `DELETE /api/courses/{id}` | Ajouter ou supprimer un cours (enseignant seulement) |
 
 ## Tests
 
@@ -57,10 +59,10 @@ Open http://localhost:5173. Set `CHAT_MODEL` to use another Ollama model.
 ./mvnw test
 ```
 
-The tests call the application over HTTP with a real PostgreSQL. The AI models are replaced by fixed replies, including wrong ones, so they check the application and not the quality of the models.
+Les tests appellent l'application en HTTP avec un vrai PostgreSQL. Les modèles d'IA sont remplacés par des réponses fixes, y compris fausses : ils vérifient l'application, pas la qualité des modèles.
 
-## Limits
+## Limites
 
-- Scanned PDFs are refused, because they contain images instead of text.
-- The similarity limit (`app.minimum-similarity`) has not been tuned on real courses.
-- There is one teacher account and no limit on the number of questions, so do not put it on the internet as it is.
+- Les PDF scannés sont refusés, car ils contiennent des images et non du texte.
+- Le seuil de similarité (`app.minimum-similarity`) n'a pas été réglé sur de vrais cours.
+- Il y a un seul compte enseignant et aucune limite sur le nombre de questions : ne mettez pas l'application en ligne telle quelle.
